@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,11 +6,22 @@
 
   <title>SnapSave - Video Downloader</title>
 
+  <!-- Content Security Policy: adjust as needed when adding external resources or a backend URL -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';">
+
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      height: 1px; width: 1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
     }
 
     body {
@@ -86,6 +96,12 @@
       font-weight: bold;
       cursor: pointer;
       transition: 0.2s;
+    }
+
+    .button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .button:hover {
@@ -190,19 +206,21 @@
 
     <div class="box">
 
+      <label for="videoUrl" class="sr-only">Video URL</label>
       <input
         id="videoUrl"
         class="input"
         type="url"
         placeholder="Paste video URL here..."
         autocomplete="off"
+        aria-label="Video URL"
       >
 
-      <button class="button" onclick="startDownload()">
+      <button id="downloadBtn" type="button" class="button">
         Download Video
       </button>
 
-      <div id="message" class="message"></div>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
 
     </div>
 
@@ -242,6 +260,10 @@
         Download Video.
       </p>
 
+      <p style="margin-top:12px;color:#94a3b8;font-size:13px;">
+        Note: This client is a frontend demo. Actual video downloading requires a server-side component (proxying/processing) and may be restricted by the platform's Terms of Service. Do not use this tool to download copyrighted content without permission.
+      </p>
+
     </div>
 
     <footer>
@@ -250,35 +272,96 @@
 
   </div>
 
+  <noscript>
+    <div style="text-align:center;padding:12px;color:#ffcc00;background:#1b1f2b;margin:18px;border-radius:8px;">
+      This site requires JavaScript to work. Please enable JavaScript in your browser.
+    </div>
+  </noscript>
+
   <script>
-    function startDownload() {
-
-      var url = document.getElementById("videoUrl").value.trim();
-      var message = document.getElementById("message");
-
-      message.style.display = "block";
-
-      if (url === "") {
-        message.innerHTML =
-          "⚠️ Please paste a video URL first.";
-        return;
+    (function () {
+      // Safe messaging helper
+      function showMessage(text, isHTML) {
+        var message = document.getElementById('message');
+        message.style.display = 'block';
+        if (isHTML) {
+          // Only use when content is trusted (we don't use user input here)
+          message.innerHTML = text;
+        } else {
+          message.textContent = text;
+        }
       }
 
-      try {
-        new URL(url);
-      } catch (error) {
-        message.innerHTML =
-          "⚠️ Please enter a valid URL.";
-        return;
+      function setButtonLoading(isLoading) {
+        var btn = document.getElementById('downloadBtn');
+        if (isLoading) {
+          btn.disabled = true;
+          btn.textContent = 'Processing...';
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Download Video';
+        }
       }
 
-      message.innerHTML =
-        "✅ URL received successfully.<br><br>" +
-        "Your website design is working. " +
-        "Actual video downloading will require a backend or compatible API.";
-    }
+      function isHttpUrl(value) {
+        try {
+          var u = new URL(value);
+          return u.protocol === 'http:' || u.protocol === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function startDownload() {
+        var urlInput = document.getElementById('videoUrl');
+        var url = urlInput.value.trim();
+
+        if (url === '') {
+          showMessage('⚠️ कृपया सबसे पहले वीडियो URL पेस्ट करें।', false);
+          return;
+        }
+
+        if (!isHttpUrl(url)) {
+          showMessage('⚠️ कृपया वैध http:// या https:// URL दर्ज करें।', false);
+          return;
+        }
+
+        // At this point URL seems syntactically valid. Do not trust this for security.
+        // Actual download requires server-side support. Here we demonstrate UX only.
+
+        setButtonLoading(true);
+        showMessage('⌛ Preparing request... Please wait.', false);
+
+        // Example placeholder for a backend API call. Replace '/api/download' with your server endpoint.
+        // IMPORTANT: Implement server-side validation and platform-specific processing there.
+        // fetch('/api/download', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ url: url }) })
+        //   .then(function(res){ return res.json(); })
+        //   .then(function(data){ /* handle response, show link or error */ })
+        //   .catch(function(err){ showMessage('Error contacting server: ' + err.message, false); })
+        //   .finally(function(){ setButtonLoading(false); });
+
+        // Since no backend is present, show a safe informational message and re-enable button.
+        setTimeout(function () {
+          var info = '✅ URL validated. Actual download requires a server-side component.\n\n' +
+            'If you add a backend endpoint, the frontend will POST the URL to it and receive a download link.';
+
+          // Use textContent (not innerHTML) to avoid XSS from user input.
+          showMessage(info, false);
+          setButtonLoading(false);
+        }, 800);
+      }
+
+      document.getElementById('downloadBtn').addEventListener('click', startDownload);
+
+      // Allow Enter key to trigger download when input focused
+      document.getElementById('videoUrl').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startDownload();
+        }
+      });
+    })();
   </script>
 
 </body>
 </html>
-```
