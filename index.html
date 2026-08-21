@@ -1,22 +1,21 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Video Downloader</title>
+  <title>SnapSave - Video Downloader</title>
 
   <style>
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
     }
 
     body {
       font-family: Arial, sans-serif;
-      background: #0f172a;
+      background: #0b1120;
       color: white;
       min-height: 100vh;
     }
@@ -30,122 +29,129 @@
 
     .logo {
       text-align: center;
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 800;
       margin-top: 35px;
-      margin-bottom: 10px;
     }
 
     .logo span {
-      color: #38bdf8;
+      color: #22c55e;
     }
 
-    .subtitle {
+    .tagline {
       text-align: center;
       color: #94a3b8;
+      margin-top: 10px;
+      margin-bottom: 30px;
       font-size: 15px;
-      margin-bottom: 35px;
     }
 
-    .card {
-      background: #1e293b;
-      padding: 25px;
-      border-radius: 18px;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    .box {
+      background: #172033;
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid #263449;
     }
 
     .input {
       width: 100%;
-      padding: 16px;
-      border: 1px solid #475569;
+      height: 54px;
+      padding: 0 16px;
       border-radius: 12px;
-      background: #0f172a;
+      border: 1px solid #334155;
+      background: #0b1120;
       color: white;
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
-      margin-bottom: 12px;
     }
 
     .input:focus {
-      border-color: #38bdf8;
+      border-color: #22c55e;
     }
 
-    .download-btn {
+    .button {
       width: 100%;
-      padding: 16px;
+      height: 54px;
+      margin-top: 12px;
       border: none;
       border-radius: 12px;
-      background: #38bdf8;
-      color: #082f49;
+      background: #22c55e;
+      color: #052e16;
       font-size: 17px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .download-btn:hover {
-      opacity: 0.9;
+    .button:active {
+      transform: scale(0.98);
     }
 
     .message {
       display: none;
-      margin-top: 18px;
+      margin-top: 15px;
       padding: 14px;
-      border-radius: 10px;
-      background: #0f172a;
+      border-radius: 12px;
+      background: #0b1120;
       color: #cbd5e1;
-      line-height: 1.5;
       font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .platform-title {
+      text-align: center;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      font-size: 20px;
     }
 
     .platforms {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-top: 25px;
     }
 
     .platform {
-      background: #0f172a;
-      border: 1px solid #334155;
-      padding: 15px;
-      border-radius: 12px;
+      background: #172033;
+      border: 1px solid #263449;
+      border-radius: 14px;
+      padding: 17px 10px;
       text-align: center;
       color: #cbd5e1;
-      font-size: 14px;
     }
 
-    .features {
+    .info {
       margin-top: 30px;
+      background: #172033;
+      border-radius: 18px;
+      padding: 20px;
     }
 
-    .features h2 {
+    .info h2 {
       font-size: 20px;
       margin-bottom: 15px;
     }
 
-    .feature {
-      background: #1e293b;
-      margin-bottom: 10px;
-      padding: 15px;
-      border-radius: 12px;
-      color: #cbd5e1;
+    .info p {
+      color: #94a3b8;
+      line-height: 1.6;
+      font-size: 14px;
     }
 
     footer {
       text-align: center;
       color: #64748b;
       font-size: 13px;
-      margin-top: 35px;
+      margin-top: 30px;
       padding-bottom: 20px;
     }
 
     @media (max-width: 500px) {
       .logo {
-        font-size: 26px;
+        font-size: 28px;
       }
 
-      .card {
-        padding: 18px;
+      .box {
+        padding: 16px;
       }
     }
   </style>
@@ -156,14 +162,14 @@
   <div class="container">
 
     <div class="logo">
-      Video<span>Downloader</span>
+      Snap<span>Save</span>
     </div>
 
-    <div class="subtitle">
-      Download videos from supported social platforms
+    <div class="tagline">
+      Simple, fast and mobile-friendly video downloader
     </div>
 
-    <div class="card">
+    <div class="box">
 
       <input
         id="videoUrl"
@@ -172,7 +178,7 @@
         placeholder="Paste video URL here..."
       >
 
-      <button class="download-btn" onclick="startDownload()">
+      <button class="button" onclick="startDownload()">
         Download Video
       </button>
 
@@ -180,69 +186,78 @@
 
     </div>
 
+    <h2 class="platform-title">
+      Supported Platforms
+    </h2>
+
     <div class="platforms">
-      <div class="platform">▶ YouTube</div>
-      <div class="platform">♪ TikTok</div>
-      <div class="platform">◎ Instagram</div>
-      <div class="platform">f Facebook</div>
+
+      <div class="platform">
+        ▶ YouTube
+      </div>
+
+      <div class="platform">
+        ♪ TikTok
+      </div>
+
+      <div class="platform">
+        ◎ Instagram
+      </div>
+
+      <div class="platform">
+        f Facebook
+      </div>
+
     </div>
 
-    <div class="features">
+    <div class="info">
 
-      <h2>Why use our downloader?</h2>
+      <h2>
+        How it works
+      </h2>
 
-      <div class="feature">
-        ⚡ Fast & simple interface
-      </div>
-
-      <div class="feature">
-        📱 Mobile friendly
-      </div>
-
-      <div class="feature">
-        🔒 No account required
-      </div>
-
-      <div class="feature">
-        🎥 Easy video URL input
-      </div>
+      <p>
+        Copy a video link from a supported platform,
+        paste it into the box above, and press
+        Download Video.
+      </p>
 
     </div>
 
     <footer>
-      © 2026 Video Downloader
+      © 2026 SnapSave
     </footer>
 
   </div>
 
-
   <script>
     function startDownload() {
 
-      const url = document.getElementById("videoUrl").value.trim();
-      const message = document.getElementById("message");
+      var url = document.getElementById("videoUrl").value.trim();
+      var message = document.getElementById("message");
 
       message.style.display = "block";
 
-      if (!url) {
-        message.innerHTML = "⚠️ Please paste a video URL first.";
+      if (url === "") {
+        message.innerHTML =
+          "⚠️ Please paste a video URL first.";
         return;
       }
 
       try {
         new URL(url);
       } catch (error) {
-        message.innerHTML = "⚠️ Please enter a valid video URL.";
+        message.innerHTML =
+          "⚠️ Please enter a valid URL.";
         return;
       }
 
       message.innerHTML =
-        "🔄 URL received successfully.<br><br>" +
-        "The front-end is ready, but actual video downloading " +
-        "requires a compatible backend/API.";
+        "✅ URL received successfully.<br><br>" +
+        "Your website design is working. " +
+        "Actual video downloading will require a backend or compatible API.";
     }
   </script>
 
 </body>
 </html>
-```
