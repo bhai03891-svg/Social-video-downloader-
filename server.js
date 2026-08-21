@@ -2,9 +2,19 @@ const express = require('express');
 const fetch = require('node-fetch');
 const { URL } = require('url');
 const path = require('path');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const cors = require('cors');
+
+require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Configurable via environment
+const RATE_WINDOW_MINUTES = parseInt(process.env.RATE_WINDOW_MINUTES || '15', 10);
+const RATE_MAX = parseInt(process.env.RATE_MAX || '100', 10);
+const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS || '*'; // comma-separated or '*' for any
 
 // List of hostnames we block to avoid bypassing platform restrictions (YouTube, TikTok, Instagram, Facebook)
 const BLOCKED_HOSTS = [
@@ -33,8 +43,59 @@ function isBlockedHost(value) {
   }
 }
 
-// Simple GET /download?url=... endpoint that proxies and streams a video resource to the client.
-// This will only proxy resources that appear to be video/* content types and will block known major platforms.
+// Security middlewares
+app.use(helmet());
+
+// CORS setup - allow configured origins
+if (ALLOWED_ORIGINS === '*') {
+  app.use(cors());
+} else {
+  const origins = ALLOWED_ORIGINS.split(',').map(s => s.trim());
+  app.use(cors({ origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (origins.indexOf(origin) !== -1) {
+      return callback(null, true);
+    } else {
+      return callback(new Error('Not allowed by CORS'));
+    }
+  }}));
+}
+
+// Basic rate limiting to prevent abuse
+const limiter = rateLimit({
+  windowMs: RATE_WINDOW_MINUTES * 60 * 1000,
+  max: RATE_MAX,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: 'Too many requests from this IP, please try again later.'
+});
+app.use(limiter);
+
+app.use(express.json());
+
+// Health check
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// POST API: Accept JSON body { url: 'https://...' } and return JSON with a proxied download URL
+app.post('/api/download', (req, res) => {
+  const url = (req.body && req.body.url) || '';
+
+  if (!url || !isHttpUrl(url)) {
+    return res.status(400).json({ error: 'Invalid or missing url parameter' });
+  }
+
+  if (isBlockedHost(url)) {
+    return res.status(403).json({ error: 'Downloads from this host are not allowed by this proxy.' });
+  }
+
+  // Construct download URL
+  const downloadUrl = '/download?url=' + encodeURIComponent(url);
+  res.json({ downloadUrl: downloadUrl });
+});
+
+// Existing GET /download?url=... endpoint that proxies and streams a video resource to the client.
 app.get('/download', async (req, res) => {
   const url = req.query.url;
 
@@ -99,7 +160,7 @@ app.get('/download', async (req, res) => {
   }
 });
 
-// Serve the static frontend (index.html) if desired
+// Serve the static frontend (index.html) if desired from repo root
 app.use(express.static(''));
 
 app.listen(PORT, () => {
