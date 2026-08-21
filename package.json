@@ -1,0 +1,15 @@
+{
+  "name": "snap-save-backend",
+  "version": "1.0.0",
+  "description": "Simple proxy server to stream direct public video file URLs to the browser. Does NOT support scraping/downloading from platforms that disallow it.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "bhai03891-svg",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.7"
+  }
+}

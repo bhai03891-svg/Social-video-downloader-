@@ -121,6 +121,7 @@
       color: #cbd5e1;
       font-size: 14px;
       line-height: 1.5;
+      white-space: pre-wrap;
     }
 
     .platform-title {
@@ -261,7 +262,7 @@
       </p>
 
       <p style="margin-top:12px;color:#94a3b8;font-size:13px;">
-        Note: This client is a frontend demo. Actual video downloading requires a server-side component (proxying/processing) and may be restricted by the platform's Terms of Service. Do not use this tool to download copyrighted content without permission.
+        Note: This client is a frontend demo. The example backend included in this repo will proxy direct public video file URLs (MP4, WebM, etc.). Downloads from sites that disallow scraping (YouTube, TikTok, Instagram, Facebook) are blocked by the server to avoid bypassing platform restrictions. Do not use this tool to download copyrighted content without permission.
       </p>
 
     </div>
@@ -326,29 +327,25 @@
           return;
         }
 
-        // At this point URL seems syntactically valid. Do not trust this for security.
-        // Actual download requires server-side support. Here we demonstrate UX only.
+        // Construct backend download URL. The server will validate and stream the resource.
+        var backendUrl = '/download?url=' + encodeURIComponent(url);
 
         setButtonLoading(true);
-        showMessage('⌛ Preparing request... Please wait.', false);
+        showMessage('⌛ Preparing download... If the URL points to a direct video file the browser will start downloading shortly.', false);
 
-        // Example placeholder for a backend API call. Replace '/api/download' with your server endpoint.
-        // IMPORTANT: Implement server-side validation and platform-specific processing there.
-        // fetch('/api/download', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ url: url }) })
-        //   .then(function(res){ return res.json(); })
-        //   .then(function(data){ /* handle response, show link or error */ })
-        //   .catch(function(err){ showMessage('Error contacting server: ' + err.message, false); })
-        //   .finally(function(){ setButtonLoading(false); });
-
-        // Since no backend is present, show a safe informational message and re-enable button.
+        // Create a hidden link and click it to trigger browser download via the backend proxy.
+        var a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = backendUrl;
+        // Let browser handle content-disposition from server. Use target to avoid navigation in single-page apps.
+        a.target = '_self';
+        document.body.appendChild(a);
+        // Small timeout to ensure message renders before navigation in some browsers
         setTimeout(function () {
-          var info = '✅ URL validated. Actual download requires a server-side component.\n\n' +
-            'If you add a backend endpoint, the frontend will POST the URL to it and receive a download link.';
-
-          // Use textContent (not innerHTML) to avoid XSS from user input.
-          showMessage(info, false);
+          a.click();
+          document.body.removeChild(a);
           setButtonLoading(false);
-        }, 800);
+        }, 200);
       }
 
       document.getElementById('downloadBtn').addEventListener('click', startDownload);
