@@ -1,1 +1,248 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <title>Video Downloader</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      margin: auto;
+      padding: 25px 18px;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 35px;
+      margin-bottom: 10px;
+    }
+
+    .logo span {
+      color: #38bdf8;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 15px;
+      margin-bottom: 35px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    }
+
+    .input {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      background: #0f172a;
+      color: white;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .input:focus {
+      border-color: #38bdf8;
+    }
+
+    .download-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: #082f49;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .download-btn:hover {
+      opacity: 0.9;
+    }
+
+    .message {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #cbd5e1;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .platform {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .features {
+      margin-top: 30px;
+    }
+
+    .features h2 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .feature {
+      background: #1e293b;
+      margin-bottom: 10px;
+      padding: 15px;
+      border-radius: 12px;
+      color: #cbd5e1;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 35px;
+      padding-bottom: 20px;
+    }
+
+    @media (max-width: 500px) {
+      .logo {
+        font-size: 26px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="logo">
+      Video<span>Downloader</span>
+    </div>
+
+    <div class="subtitle">
+      Download videos from supported social platforms
+    </div>
+
+    <div class="card">
+
+      <input
+        id="videoUrl"
+        class="input"
+        type="url"
+        placeholder="Paste video URL here..."
+      >
+
+      <button class="download-btn" onclick="startDownload()">
+        Download Video
+      </button>
+
+      <div id="message" class="message"></div>
+
+    </div>
+
+    <div class="platforms">
+      <div class="platform">▶ YouTube</div>
+      <div class="platform">♪ TikTok</div>
+      <div class="platform">◎ Instagram</div>
+      <div class="platform">f Facebook</div>
+    </div>
+
+    <div class="features">
+
+      <h2>Why use our downloader?</h2>
+
+      <div class="feature">
+        ⚡ Fast & simple interface
+      </div>
+
+      <div class="feature">
+        📱 Mobile friendly
+      </div>
+
+      <div class="feature">
+        🔒 No account required
+      </div>
+
+      <div class="feature">
+        🎥 Easy video URL input
+      </div>
+
+    </div>
+
+    <footer>
+      © 2026 Video Downloader
+    </footer>
+
+  </div>
+
+
+  <script>
+    function startDownload() {
+
+      const url = document.getElementById("videoUrl").value.trim();
+      const message = document.getElementById("message");
+
+      message.style.display = "block";
+
+      if (!url) {
+        message.innerHTML = "⚠️ Please paste a video URL first.";
+        return;
+      }
+
+      try {
+        new URL(url);
+      } catch (error) {
+        message.innerHTML = "⚠️ Please enter a valid video URL.";
+        return;
+      }
+
+      message.innerHTML =
+        "🔄 URL received successfully.<br><br>" +
+        "The front-end is ready, but actual video downloading " +
+        "requires a compatible backend/API.";
+    }
+  </script>
+
+</body>
+</html>
+```
