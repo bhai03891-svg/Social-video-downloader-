@@ -17,7 +17,7 @@
     body {
       font-family: Arial, sans-serif;
       background: #0b1120;
-      color: white;
+      color: #fff;
       min-height: 100vh;
     }
 
@@ -30,7 +30,7 @@
 
     .logo {
       text-align: center;
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
       margin-top: 35px;
     }
@@ -52,11 +52,12 @@
       padding: 22px;
       border-radius: 20px;
       border: 1px solid #263449;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
     }
 
     .input {
       width: 100%;
-      height: 54px;
+      height: 56px;
       padding: 0 16px;
       border-radius: 12px;
       border: 1px solid #334155;
@@ -66,17 +67,13 @@
       outline: none;
     }
 
-    .input::placeholder {
-      color: #64748b;
-    }
-
     .input:focus {
       border-color: #22c55e;
     }
 
     .button {
       width: 100%;
-      height: 54px;
+      height: 56px;
       margin-top: 12px;
       border: none;
       border-radius: 12px;
@@ -85,7 +82,6 @@
       font-size: 17px;
       font-weight: bold;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .button:hover {
@@ -93,23 +89,36 @@
     }
 
     .button:active {
-      transform: scale(0.98);
+      transform: scale(.98);
+    }
+
+    .button:disabled {
+      opacity: .6;
+      cursor: wait;
     }
 
     .message {
       display: none;
       margin-top: 15px;
-      padding: 14px;
+      padding: 15px;
       border-radius: 12px;
       background: #0b1120;
       color: #cbd5e1;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.6;
+    }
+
+    .message.success {
+      border: 1px solid #166534;
+    }
+
+    .message.error {
+      border: 1px solid #991b1b;
     }
 
     .platform-title {
       text-align: center;
-      margin-top: 30px;
+      margin-top: 32px;
       margin-bottom: 15px;
       font-size: 20px;
     }
@@ -124,7 +133,7 @@
       background: #172033;
       border: 1px solid #263449;
       border-radius: 14px;
-      padding: 17px 10px;
+      padding: 18px 10px;
       text-align: center;
       color: #cbd5e1;
     }
@@ -148,6 +157,13 @@
       font-size: 14px;
     }
 
+    .steps {
+      margin-top: 15px;
+      color: #cbd5e1;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
     footer {
       text-align: center;
       color: #64748b;
@@ -157,20 +173,12 @@
     }
 
     @media (max-width: 500px) {
-      .container {
-        padding: 20px 14px;
-      }
-
       .logo {
         font-size: 28px;
       }
 
       .box {
         padding: 16px;
-      }
-
-      .platforms {
-        gap: 10px;
       }
     }
   </style>
@@ -198,7 +206,11 @@
         autocomplete="off"
       >
 
-      <button class="button" onclick="startDownload()">
+      <button
+        id="downloadButton"
+        class="button"
+        onclick="startDownload()"
+      >
         Download Video
       </button>
 
@@ -232,15 +244,19 @@
 
     <div class="info">
 
-      <h2>
-        How it works
-      </h2>
+      <h2>How it works</h2>
 
       <p>
-        Copy a video link from a supported platform,
-        paste it into the box above, and press
+        Paste a video link into the box above and press
         Download Video.
       </p>
+
+      <div class="steps">
+        1. Copy the video URL.<br>
+        2. Paste it into SnapSave.<br>
+        3. Press Download Video.<br>
+        4. The download will start when the server supports that URL.
+      </div>
 
     </div>
 
@@ -251,32 +267,148 @@
   </div>
 
   <script>
-    function startDownload() {
 
-      var url = document.getElementById("videoUrl").value.trim();
-      var message = document.getElementById("message");
+    function showMessage(text, type) {
+      const message = document.getElementById("message");
 
       message.style.display = "block";
+      message.className = "message " + (type || "");
+      message.innerHTML = text;
+    }
 
-      if (url === "") {
-        message.innerHTML =
-          "⚠️ Please paste a video URL first.";
+
+    async function startDownload() {
+
+      const input = document.getElementById("videoUrl");
+      const button = document.getElementById("downloadButton");
+
+      const url = input.value.trim();
+
+      if (!url) {
+        showMessage(
+          "⚠️ Please paste a video URL first.",
+          "error"
+        );
         return;
       }
 
       try {
         new URL(url);
       } catch (error) {
-        message.innerHTML =
-          "⚠️ Please enter a valid URL.";
+        showMessage(
+          "⚠️ Please enter a valid URL.",
+          "error"
+        );
         return;
       }
 
-      message.innerHTML =
-        "✅ URL received successfully.<br><br>" +
-        "Your website design is working. " +
-        "Actual video downloading will require a backend or compatible API.";
+      /*
+       * Direct video file support.
+       *
+       * If the URL itself points to a video file such as:
+       * https://example.com/video.mp4
+       * the browser can download it directly.
+       */
+
+      const lowerUrl = url.toLowerCase();
+
+      const directVideo =
+        lowerUrl.includes(".mp4") ||
+        lowerUrl.includes(".webm") ||
+        lowerUrl.includes(".mov") ||
+        lowerUrl.includes(".m4v");
+
+      if (directVideo) {
+
+        button.disabled = true;
+        button.innerText = "Preparing...";
+
+        try {
+
+          const link = document.createElement("a");
+
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener";
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          showMessage(
+            "✅ Download started. If the video opens instead, use your browser's Save/Download option.",
+            "success"
+          );
+
+        } catch (error) {
+
+          showMessage(
+            "❌ The video could not be downloaded directly.",
+            "error"
+          );
+
+        } finally {
+
+          button.disabled = false;
+          button.innerText = "Download Video";
+
+        }
+
+        return;
+      }
+
+
+      /*
+       * Social-media URLs need a backend.
+       *
+       * We intentionally do not pretend that browser-only
+       * JavaScript can download protected/social-media videos.
+       */
+
+      const socialSites = [
+        "youtube.com",
+        "youtu.be",
+        "tiktok.com",
+        "instagram.com",
+        "facebook.com",
+        "fb.watch"
+      ];
+
+      const isSocialUrl = socialSites.some(site =>
+        lowerUrl.includes(site)
+      );
+
+
+      if (isSocialUrl) {
+
+        showMessage(
+          "ℹ️ This is a social-media URL. The website design is working, but actual downloading requires a backend server/API. The current static site cannot download this video by itself.",
+          ""
+        );
+
+        return;
+      }
+
+
+      showMessage(
+        "ℹ️ URL received successfully. This URL does not appear to be a direct video file or a supported social-media URL.",
+        ""
+      );
+
     }
+
+
+    document.getElementById("videoUrl").addEventListener(
+      "keydown",
+      function(event) {
+
+        if (event.key === "Enter") {
+          startDownload();
+        }
+
+      }
+    );
+
   </script>
 
 </body>
